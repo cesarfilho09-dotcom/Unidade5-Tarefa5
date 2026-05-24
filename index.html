@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Tarefas MVC</title>
+</head>
+
+<body>
+
+  <h1>Lista de Tarefas</h1>
+
+  <form id="task-form">
+
+    <input
+      type="text"
+      id="title"
+      placeholder="Título"
+      required
+    >
+
+    <input
+      type="text"
+      id="description"
+      placeholder="Descrição"
+      required
+    >
+
+    <button type="submit">
+      Adicionar
+    </button>
+
+  </form>
+
+  <ul id="task-list"></ul>
+
+  <script type="module" src="./app/app.js"></script>
+
+</body>
+</html>
