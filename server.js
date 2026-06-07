@@ -88,15 +88,41 @@ function auth(req, res, next) {
    TASKS
 ========================= */
 
-// LISTAR
+// LISTAR TODAS
 app.get("/tasks", auth, (req, res) => {
-  const userTasks = tasks.filter(t => t.userId === req.user.id);
+  const userTasks =
+    tasks.filter(
+      t => t.userId === req.user.id
+    );
+
   res.json(userTasks);
 });
 
-// CRIAR
+// BUSCAR POR ID
+app.get("/tasks/:id", auth, (req, res) => {
+
+  const task = tasks.find(
+    t =>
+      t.id == req.params.id &&
+      t.userId === req.user.id
+  );
+
+  if (!task) {
+    return res.status(404).json({
+      message: "Tarefa não encontrada"
+    });
+  }
+
+  res.json(task);
+});
+
+// INSERIR
 app.post("/tasks", auth, (req, res) => {
-  const { title, description } = req.body;
+
+  const {
+    title,
+    description
+  } = req.body;
 
   const task = {
     id: Date.now(),
@@ -108,41 +134,68 @@ app.post("/tasks", auth, (req, res) => {
 
   tasks.push(task);
 
-  res.json(task);
+  res.status(201).json(task);
+
 });
 
-// CONCLUIR
+// ALTERAR
 app.put("/tasks/:id", auth, (req, res) => {
-  const task = tasks.find(t => t.id == req.params.id);
+
+  const task = tasks.find(
+    t =>
+      t.id == req.params.id &&
+      t.userId === req.user.id
+  );
 
   if (!task) {
-    return res.status(404).json({ message: "Tarefa não encontrada" });
+    return res.status(404).json({
+      message: "Tarefa não encontrada"
+    });
   }
 
-  if (task.userId !== req.user.id) {
-    return res.status(403).json({ message: "Sem permissão" });
+  const {
+    title,
+    description,
+    completed
+  } = req.body;
+
+  if (title !== undefined) {
+    task.title = title;
   }
 
-  task.completed = true;
+  if (description !== undefined) {
+    task.description = description;
+  }
+
+  if (completed !== undefined) {
+    task.completed = completed;
+  }
 
   res.json(task);
+
 });
 
-// EXCLUIR
+// APAGAR
 app.delete("/tasks/:id", auth, (req, res) => {
-  const index = tasks.findIndex(t => t.id == req.params.id);
+
+  const index = tasks.findIndex(
+    t =>
+      t.id == req.params.id &&
+      t.userId === req.user.id
+  );
 
   if (index === -1) {
-    return res.status(404).json({ message: "Tarefa não encontrada" });
-  }
-
-  if (tasks[index].userId !== req.user.id) {
-    return res.status(403).json({ message: "Sem permissão" });
+    return res.status(404).json({
+      message: "Tarefa não encontrada"
+    });
   }
 
   tasks.splice(index, 1);
 
-  res.json({ message: "Tarefa removida" });
+  res.json({
+    message: "Tarefa removida com sucesso"
+  });
+
 });
 
 /* =========================
